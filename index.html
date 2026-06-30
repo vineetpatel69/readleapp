@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Readle - Daily Literary Trivia</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'serif', 'Times New Roman', 'Georgia', sans-serif; 
+      background: #f9f9f9;
+      padding: 20px;
+      min-height: 100vh;
+      text-align: center;
+      color: #333;
+    }
+    .title { 
+      font-size: 3.5em; 
+      margin-bottom: 25px; 
+      background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      letter-spacing: -1px;
+    }
+    .quote-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: left;
+      padding: 25px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border-left: 4px solid #4ecdc4;
+      position: relative;
+      z-index: 10;
+    }
+    .quote {
+      font-size: 2.8em;
+      line-height: 1.5;
+      font-weight: 700;
+      margin: 15px 0;
+      color: #2d3748;
+      word-break: break-word;
+      position: relative;
+      padding: 0 10px;
+      border: 1px solid #f0f0f0;
+      border-radius: 10px;
+      background: #f9f9f9;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .quote::before,
+    .quote::after {
+      content: '"';
+      font-size: 2.5em;
+      position: absolute;
+      opacity: 0.8;
+      color: #4ecdc4;
+      font-weight: bold;
+    }
+    .quote::before { left: 5px; top: 25px; }
+    .quote::after { right: 5px; bottom: 25px; }
+    .context {
+      font-style: italic;
+      font-size: 1.2em;
+      color: #555;
+      margin-top: 15px;
+      line-height: 1.4;
+    }
+    .hint-section {
+      background: #e0f7fa;
+      border: 1px solid #b2ebf2;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      display: none;
+    }
+    .hint-title {
+      font-size: 1.8em;
+      color: #2d3748;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hint-box {
+      text-align: center;
+      font-size: 2.2em;
+      font-weight: 700;
+      color: #4ecdc4;
+      padding: 15px;
+      border-radius: 10px;
+      background: white;
+      margin: 0 auto;
+      max-width: 90%;
+      transition: all 0.4s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .hint-box--perfect { 
+      background: linear-gradient(90deg, #d4edda, #c3e6cb); 
+      color: #155724; 
+      font-size: 2.5em;
+      padding: 25px 15px;
+    }
+    .hint-box--brilliant { 
+      background: linear-gradient(90deg, #e3f2fd, #bbdefb); 
+      color: #0d47a1; 
+      font-size: 2.4em;
+      padding: 20px 15px;
+    }
+    .hint-box--great { 
+      background: linear-gradient(90deg, #fff3e0, #ffe082); 
+      color: #556b2f; 
+      font-size: 2.3em;
+      padding: 18px 15px;
+    }
+    .hint-box--good { 
+      background: linear-gradient(90deg, #e8f5e9, #c8e6c9); 
+      color: #1b5e20; 
+      font-size: 2.2em;
+      padding: 15px 15px;
+    }
+    .hint-box--okay { 
+      background: linear-gradient(90deg, #e8f5e9, #c8e6c9); 
+      color: #1b5e20; 
+      font-size: 2.2em;
+      padding: 15px 15px;
+    }
+    .hint-box--not-bad { 
+      background: linear-gradient(90deg, #e3f2fd, #bbdefb); 
+      color: #0d47a1; 
+      font-size: 2.2em;
+      padding: 15px 15px;
+    }
+    .game-container {
+      margin-top: 25px;
+    }
+    .search-bar {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      font-size: 1.2em;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #fff;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+      position: relative;
+      z-index: 5;
+    }
+    .search-bar:focus {
+      outline: none;
+      border-color: #4ecdc4;
+      box-shadow: 0 0 0 2px #e0f7fa;
+    }
+    .search-bar::placeholder {
+      color: #999;
+    }
+    .search-dropdown {
+      position: absolute;
+      width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 8px;
+      margin-top: 4px;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: none;
+    }
+    .search-dropdown li {
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border-radius: 4px;
+      background: #f9f9f9;
+    }
+    .search-dropdown li:hover {
+      background: #f0f9ff;
+      color: #2d3748;
+    }
+    .stats-panel {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      margin-top: 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border-left: 4px solid #4ecdc4;
+    }
+    .stats-title {
+      font-size: 1.8em;
+      color: #2d3748;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stats-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 15px;
+      font-size: 1.1em;
+    }
+    .stat-value {
+      font-weight: bold;
+      font-size: 1.4em;
+      color: #4ecdc4;
+    }
+    .archive-btn {
+      background: linear-gradient(90deg, #ff6b6b, #ff6b6b);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.1em;
+      border-radius: 50px;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+      font-weight: 600;
+    }
+    .archive-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+    }
+    .archive-btn:active {
+      transform: translateY(0);
+    }
+    .date-badge {
+      display: inline-block;
+      background: #e0f7fa;
+      color: #008c90;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.9em;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .guess-tracker {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 15px 0;
+    }
+    .guess {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9em;
+      background-color: #e0e0e0;
+      flex-shrink: 0;
+    }
+    .correct {
+      background-color: #4caf50;
+      color: white;
+    }
+    .incorrect {
+      background-color: #f44336;
+      color: white;
+    }
+    .hint-section.show {
+      display: block;
+      animation: slideIn 0.4s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="title">Readle</div>
+
+  <div class="quote-container">
+    <div class="quote">To be, or not to be, that is the question</div>
+    <div class="context">Act 3, Scene 1: Hamlet contemplating suicide</div>
+    
+    <div class="date-badge">#1 • January 1, 2024</div>
+  </div>
+
+  <div class="hint-section" id="hint-section">
+    <div class="hint-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-star"><polygon points="12 2 15.09 8.03 21.94 12.01 13.28 17.99 12 20 10.72 17.99 5.12 12.01 12 8.03"></polygon></svg>
+      Achievement Level
+    </div>
+    <div class="hint-box hint-box--perfect">Perfect</div>
+  </div>
+
+  <div class="game-container">
+    <input type="text" class="search-bar" id="author-input" placeholder="Author name..." autocomplete="off">
+    <div class="search-dropdown" id="author-dropdown"></div>
+    
+    <div class="guess-tracker" id="guess-tracker">
+      <!-- Guess blocks will be generated by JavaScript -->
+    </div>
+    
+    <div class="stats-panel">
+      <div class="stats-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chart-line"><path d="M18 13v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6"></path><polyline points="15 3 20 3 20 10"></polyline><line x1="16" y1="19" x2="16" y2="23"></line><line x1="8" y1="19" x2="8" y2="23"></line></svg>
+        Daily Stats
+      </div>
+      <div class="stats-item">
+        <div>Wins</div>
+        <div class="stat-value">0</div>
+      </div>
+      <div class="stats-item">
+        <div>Losses</div>
+        <div class="stat-value">0</div>
+      </div>
+      <div class="stats-item">
+        <div>Accuracy</div>
+        <div class="stat-value">0%</div>
+      </div>
+      <div class="stats-item">
+        <div>Streak</div>
+        <div class="stat-value">0 days</div>
+      </div>
+    </div>
+
+    <button class="archive-btn" id="archive-btn">Open Archive</button>
+  </div>
+
+  <script>
+    // ================================
+    // 1. Local Database for Autofill
+    // ================================
+    const quotes = [
+      {
+        date: "2024-01-01",
+        quote: "To be, or not to be, that is the question",
+        author: "William Shakespeare",
+        book: "Hamlet",
+        context: "Act 3, Scene 1: Hamlet contemplating suicide",
+        era: "16th century",
+        genre_setting: "Tragedy set in Denmark"
+      },
+      {
+        date: "2024-01-02",
+        quote: "I think therefore I am",
+        author: "René Descartes",
+        book: "Meditations on First Philosophy",
+        context: "Discusses the nature of reality",
+        era: "17th century",
+        genre_setting: "Philosophical treatise"
+      },
+      {
+        date: "2024-01-03",
+        quote: "All the world's a stage",
+        author: "William Shakespeare",
+        book: "As You Like It",
+        context: "Act 2, Scene 7: Jaques' monologue",
+        era: "16th century",
+        genre_setting: "Comedy"
+      }
+    ];
+
+    // ================================
+    // 2. Core Game Logic
+    // ================================
+    let currentQuote = quotes[0];
+    let totalGuessCount = 0;
+    let authorGuessed = false;
+    let bookGuessed = false;
+    let currentDay = 1; // Today's day counter (starts at 1)
+    let lastHintLevel = 0;
+
+    // DOM elements
+    const authorInput = document.getElementById('author-input');
+    const guessTracker = document.getElementById('guess-tracker');
+    const archiveBtn = document.getElementById('archive-btn');
+    const hintSection = document.getElementById('hint-section');
+    const hintBox = document.querySelector('.hint-box');
+
+    // ================================
+    // 3. UI Enhancements (Your Requests)
+    // ================================
+    // A. Prominent "Readle" Title
+    // B. Quote Marks (now only CSS)
+    // C. Hint System (fixed timing)
+    // D. Stats Panel (already implemented)
+    // E. Archive Button (already implemented)
+
+    // ================================
+    // 4. Core Functions
+    // ================================
+    function initGame() {
+      // Initialize guess tracker
+      guessTracker.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const guessBlock = document.createElement('div');
+        guessBlock.className = 'guess';
+        guessBlock.textContent = i + 1;
+        guessTracker.appendChild(guessBlock);
+      }
+      
+      // Update quote display
+      updateQuoteDisplay();
+      
+      // Set current date
+      const today = new Date();
+      document.querySelector('.date-badge').textContent = `#${currentDay} • ${today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+      
+      // Hide hint section initially
+      hintSection.style.display = 'none';
+    }
+
+    function updateQuoteDisplay() {
+      const quoteElement = document.querySelector('.quote');
+      quoteElement.textContent = `"${currentQuote.quote}"`;
+      
+      const contextElement = document.querySelector('.context');
+      contextElement.textContent = currentQuote.context;
+      
+      // Update stats
+      const statWin = document.querySelector('.stats-panel .stat-value:nth-child(2)');
+      const statLoss = document.querySelector('.stats-panel .stat-value:nth-child(4)');
+      const statAcc = document.querySelector('.stats-panel .stat-value:nth-child(6)');
+      const statStreak = document.querySelector('.stats-panel .stat-value:nth-child(8)');
+      
+      // Example stats logic (would be updated when game ends)
+      statWin.textContent = '0';
+      statLoss.textContent = '0';
+      statAcc.textContent = '0%';
+      statStreak.textContent = '0 days';
+    }
+
+    function showHint(level) {
+      // Hint levels (from "Perfect" to "Not bad")
+      const hints = [
+        "Perfect",
+        "Brilliant",
+        "Great",
+        "Good",
+        "Okay",
+        "Not bad"
+      ];
+      
+      hintBox.textContent = hints[level - 1];
+      hintBox.className = `hint-box hint-box--${hints[level - 1].toLowerCase().replace(/ /g, '-')}`;
+      
+      // Show hint section
+      hintSection.style.display = 'block';
+      
+      // Animation
+      hintSection.style.opacity = 0;
+      hintSection.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        hintSection.style.transition = 'opacity 0.4s, transform 0.4s';
+        hintSection.style.opacity = 1;
+        hintSection.style.transform = 'translateY(0)';
+      }, 10);
+    }
+
+    function initAutoComplete() {
+      authorInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        // Only if at least 3 characters (like Heardle)
+        if (searchTerm.length < 3) {
+          document.getElementById('author-dropdown').style.display = 'none';
+          return;
+        }
+        
+        const matchingAuthors = quotes.map(q => q.author)
+          .filter(author => author.toLowerCase().includes(searchTerm))
+          .slice(0, 5); // Only top 5 matches
+        
+        // Show dropdown
+        const dropdown = document.getElementById('author-dropdown');
+        dropdown.style.display = matchingAuthors.length > 0 ? 'block' : 'none';
+        
+        // Populate dropdown
+        dropdown.innerHTML = '';
+        matchingAuthors.forEach(author => {
+          const li = document.createElement('li');
+          li.textContent = author;
+          li.addEventListener('click', () => {
+            authorInput.value = author;
+            authorInput.blur();
+            handleAuthorGuess(author);
+          });
+          dropdown.appendChild(li);
+        });
+      });
+    }
+
+    function handleAuthorGuess(authorGuess) {
+      if (authorGuess.toLowerCase() === currentQuote.author.toLowerCase()) {
+        authorGuessed = true;
+        authorInput.disabled = true;
+        document.querySelector('.search-bar').style.display = 'none';
+        
+        // Calculate attempt level (1-6)
+        const attemptLevel = totalGuessCount + 1;
+        
+        // Update hint
+        if (attemptLevel > 0 && attemptLevel <= 6) {
+          showHint(attemptLevel);
+        }
+        
+        // Update guess tracker
+        updateGuessTracker();
+        document.querySelector('.date-badge').textContent = `#${currentDay} • ${currentQuote.date}`;
+      } else {
+        totalGuessCount++;
+        updateGuessTracker();
+      }
+    }
+
+    function updateGuessTracker() {
+      const guessBlocks = guessTracker.querySelectorAll('.guess');
+      for (let i = 0; i < totalGuessCount; i++) {
+        guessBlocks[i].classList.add('incorrect');
+      }
+      if (authorGuessed && bookGuessed) {
+        guessBlocks[5].classList.add('correct');
+      }
+    }
+
+    function handleBookGuess(bookGuess) {
+      if (bookGuess.toLowerCase() === currentQuote.book.toLowerCase()) {
+        bookGuessed = true;
+        updateGuessTracker();
+        authorInput.disabled = true;
+        document.querySelector('.search-bar').style.display = 'none';
+      } else {
+        totalGuessCount++;
+        updateGuessTracker();
+      }
+    }
+
+    // ================================
+    // 5. Archive Button
+    // ================================
+    archiveBtn.addEventListener('click', () => {
+      const archiveModal = document.createElement('div');
+      archiveModal.style.position = 'fixed';
+      archiveModal.style.top = '0';
+      archiveModal.style.left = '0';
+      archiveModal.style.width = '100%';
+      archiveModal.style.height = '100%';
+      archiveModal.style.backgroundColor = 'rgba(0,0,0,0.7)';
+      archiveModal.style.display = 'flex';
+      archiveModal.style.alignItems = 'center';
+      archiveModal.style.justifyContent = 'center';
+      archiveModal.style.zIndex = '1000';
+      
+      const modalContent = document.createElement('div');
+      modalContent.style.backgroundColor = 'white';
+      modalContent.style.borderRadius = '15px';
+      modalContent.style.width = '90%';
+      modalContent.style.maxWidth = '600px';
+      modalContent.style.padding = '30px';
+      modalContent.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+      
+      const modalTitle = document.createElement('h2');
+      modalTitle.textContent = 'Game Archive';
+      modalTitle.style.color = '#2d3748';
+      modalTitle.style.marginBottom = '20px';
+      
+      const modalList = document.createElement('ul');
+      modalList.style.listStyle = 'none';
+      modalList.style.padding = '0';
+      
+      quotes.forEach((quote, index) => {
+        const listItem = document.createElement('li');
+        listItem.style.padding = '12px 0';
+        listItem.style.borderBottom = '1px solid #eee';
+        listItem.style.cursor = 'pointer';
+        listItem.style.transition = 'background 0.2s';
+        listItem.style.fontWeight = '500';
+        listItem.style.marginBottom = '10px';
+        
+        const dayNumber = document.createElement('span');
+        dayNumber.textContent = `#${index + 1} • `;
+        dayNumber.style.fontWeight = 'bold';
+        dayNumber.style.color = '#4ecdc4';
+        
+        const dateText = document.createElement('span');
+        dateText.textContent = quote.date;
+        dateText.style.fontWeight = '500';
+        dateText.style.color = '#2d3748';
+        
+        const quoteText = document.createElement('span');
+        quoteText.textContent = `"${quote.quote}"`;
+        quoteText.style.fontStyle = 'italic';
+        quoteText.style.color = '#555';
+        
+        listItem.appendChild(dayNumber);
+        listItem.appendChild(dateText);
+        listItem.appendChild(quoteText);
+        modalList.appendChild(listItem);
+        
+        listItem.addEventListener('click', () => {
+          currentQuote = quote;
+          updateQuoteDisplay();
+          archiveModal.remove();
+        });
+      });
+      
+      archiveModal.appendChild(modalTitle);
+      archiveModal.appendChild(modalList);
+      document.body.appendChild(archiveModal);
+      
+      // Close modal with backdrop click
+      archiveModal.addEventListener('click', (e) => {
+        if (e.target === archiveModal) {
+          archiveModal.remove();
+        }
+      });
+    });
+
+    // ================================
+    // 6. Initialize Game
+    // ================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initGame();
+      document.querySelector('.date-badge').textContent = `#${currentDay} • ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+      
+      // Start with first quote
+      currentQuote = quotes[0];
+      updateQuoteDisplay();
+    });
+  </script>
+</body>
+</html>
